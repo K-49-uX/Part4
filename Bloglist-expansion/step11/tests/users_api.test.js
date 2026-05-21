@@ -104,6 +104,31 @@ test('creation fails with status 400 if password missing', async () => {
   await api.post('/api/users').send(newUser).expect(400)
 })
 
+test('login succeeds with correct credentials and returns a token', async () => {
+  const response = await api
+    .post('/api/login')
+    .send({ username: 'root', password: 'sekret' })
+    .expect(200)
+    .expect('Content-Type', /application\/json/)
+
+  assert.ok(response.body.token, 'token should be returned')
+  assert.strictEqual(response.body.username, 'root')
+})
+
+test('login fails with 401 on wrong password', async () => {
+  await api
+    .post('/api/login')
+    .send({ username: 'root', password: 'wrong' })
+    .expect(401)
+})
+
+test('login fails with 401 on unknown username', async () => {
+  await api
+    .post('/api/login')
+    .send({ username: 'nobody', password: 'whatever' })
+    .expect(401)
+})
+
 after(async () => {
   await mongoose.connection.close()
 })
