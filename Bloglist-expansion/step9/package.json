@@ -1,0 +1,25 @@
+{
+  "name": "bloglist-expansion-step9",
+  "version": "1.0.0",
+  "description": "Full Stack Open part 4 - blog list expansion step 9 (4.21 DELETE owner only)",
+
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "test": "cross-env NODE_ENV=test node --test --test-concurrency=1"
+  },
+  "type": "commonjs",
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^9.6.2"
+  },
+  "devDependencies": {
+    "cross-env": "^7.0.3",
+    "supertest": "^7.0.0"
+  }
+}

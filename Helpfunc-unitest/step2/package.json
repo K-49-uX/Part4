@@ -1,0 +1,10 @@
+{
+  "name": "helpfunc-unitest-step2",
+  "version": "1.0.0",
+  "description": "Task 4.4 - totalLikes helper function",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT"
+}

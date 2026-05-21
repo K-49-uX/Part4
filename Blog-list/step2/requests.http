@@ -1,0 +1,16 @@
+### Get all blogs
+GET http://localhost:3003/api/blogs
+
+### Add a blog
+POST http://localhost:3003/api/blogs
+Content-Type: application/json
+
+{
+  "title": "Type wars",
+  "author": "Robert C. Martin",
+  "url": "http://blog.cleancoder.com/uncle-bob/2016/05/01/TypeWars.html",
+  "likes": 2
+}
+
+### Unknown endpoint (should 404)
+GET http://localhost:3003/api/nope

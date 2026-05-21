@@ -1,0 +1,24 @@
+{
+  "name": "bloglist-expansion-step4",
+  "version": "1.0.0",
+  "description": "Full Stack Open part 4 - blog list expansion step 4 (4.16 user validation)",
+
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "test": "cross-env NODE_ENV=test node --test --test-concurrency=1"
+  },
+  "type": "commonjs",
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "mongoose": "^9.6.2"
+  },
+  "devDependencies": {
+    "cross-env": "^7.0.3",
+    "supertest": "^7.0.0"
+  }
+}

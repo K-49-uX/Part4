@@ -1,0 +1,13 @@
+{
+  "name": "helpfunc-unitest-step4",
+  "version": "1.0.0",
+  "description": "Task 4.6 - mostBlogs helper function",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "lodash": "^4.17.21"
+  }
+}

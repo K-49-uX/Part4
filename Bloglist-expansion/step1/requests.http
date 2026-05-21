@@ -1,0 +1,46 @@
+### Get all blogs
+GET http://localhost:3003/api/blogs
+
+### Add a valid blog (with likes)
+POST http://localhost:3003/api/blogs
+Content-Type: application/json
+
+{
+  "title": "My new blog",
+  "author": "Me",
+  "url": "http://example.com",
+  "likes": 42
+}
+
+### Add a blog without likes (should default to 0)
+POST http://localhost:3003/api/blogs
+Content-Type: application/json
+
+{
+  "title": "No likes blog",
+  "author": "Anon",
+  "url": "http://example.com/no-likes"
+}
+
+### Add a blog without title (should return 400)
+POST http://localhost:3003/api/blogs
+Content-Type: application/json
+
+{
+  "author": "No Title",
+  "url": "http://example.com/no-title",
+  "likes": 1
+}
+
+### Add a blog without url (should return 400)
+POST http://localhost:3003/api/blogs
+Content-Type: application/json
+
+{
+  "title": "No URL",
+  "author": "No URL",
+  "likes": 1
+}
+
+### Delete a blog by id (replace ID below first)
+DELETE http://localhost:3003/api/blogs/REPLACE_WITH_REAL_ID

@@ -1,0 +1,153 @@
+const { test, after, beforeEach } = require('node:test')
+const assert = require('node:assert')
+const mongoose = require('mongoose')
+const supertest = require('supertest')
+const bcrypt = require('bcrypt')
+const app = require('../app')
+const Blog = require('../models/blog')
+const User = require('../models/user')
+const helper = require('./test_helper')
+
+const api = supertest(app)
+
+beforeEach(async () => {
+  await Blog.deleteMany({})
+  await User.deleteMany({})
+  const passwordHash = await bcrypt.hash('sekret', 10)
+  await new User({ username: 'root', name: 'Superuser', passwordHash }).save()
+  await Blog.insertMany(helper.initialBlogs)
+})
+
+test('blogs are returned as json', async () => {
+  await api
+    .get('/api/blogs')
+    .expect(200)
+    .expect('Content-Type', /application\/json/)
+})
+
+test('all blogs are returned', async () => {
+  const response = await api.get('/api/blogs')
+  assert.strictEqual(response.body.length, helper.initialBlogs.length)
+})
+
+test('returned blogs use id instead of _id', async () => {
+  const response = await api.get('/api/blogs')
+  for (const blog of response.body) {
+    assert.ok(blog.id, 'blog.id should be defined')
+    assert.strictEqual(blog._id, undefined)
+  }
+})
+
+test('a valid blog can be added with POST', async () => {
+  const newBlog = {
+    title: 'Type wars',
+    author: 'Robert C. Martin',
+    url: 'http://blog.cleancoder.com/uncle-bob/2016/05/01/TypeWars.html',
+    likes: 2,
+  }
+
+  await api
+    .post('/api/blogs')
+    .send(newBlog)
+    .expect(201)
+    .expect('Content-Type', /application\/json/)
+
+  const blogsAtEnd = await helper.blogsInDb()
+  assert.strictEqual(blogsAtEnd.length, helper.initialBlogs.length + 1)
+
+  const titles = blogsAtEnd.map((b) => b.title)
+  assert.ok(titles.includes('Type wars'))
+})
+
+test('if likes is missing it defaults to 0', async () => {
+  const newBlog = {
+    title: 'No likes blog',
+    author: 'Anon',
+    url: 'http://example.com/no-likes',
+  }
+
+  const response = await api
+    .post('/api/blogs')
+    .send(newBlog)
+    .expect(201)
+    .expect('Content-Type', /application\/json/)
+
+  assert.strictEqual(response.body.likes, 0)
+})
+
+test('blog without title is not added (400)', async () => {
+  const newBlog = {
+    author: 'No Title',
+    url: 'http://example.com/no-title',
+    likes: 1,
+  }
+
+  await api.post('/api/blogs').send(newBlog).expect(400)
+
+  const blogsAtEnd = await helper.blogsInDb()
+  assert.strictEqual(blogsAtEnd.length, helper.initialBlogs.length)
+})
+
+test('blog without url is not added (400)', async () => {
+  const newBlog = {
+    title: 'No URL',
+    author: 'No URL',
+    likes: 1,
+  }
+
+  await api.post('/api/blogs').send(newBlog).expect(400)
+
+  const blogsAtEnd = await helper.blogsInDb()
+  assert.strictEqual(blogsAtEnd.length, helper.initialBlogs.length)
+})
+
+test('a blog can be deleted by id', async () => {
+  const blogsAtStart = await helper.blogsInDb()
+  const blogToDelete = blogsAtStart[0]
+
+  await api
+    .delete(`/api/blogs/${blogToDelete.id}`)
+    .expect(204)
+
+  const blogsAtEnd = await helper.blogsInDb()
+  assert.strictEqual(blogsAtEnd.length, helper.initialBlogs.length - 1)
+
+  const titles = blogsAtEnd.map((b) => b.title)
+  assert.ok(!titles.includes(blogToDelete.title))
+})
+
+test('deleting with malformed id returns 400', async () => {
+  await api.delete('/api/blogs/not-a-real-id').expect(400)
+})
+
+test('a blog can be updated (likes)', async () => {
+  const blogsAtStart = await helper.blogsInDb()
+  const blogToUpdate = blogsAtStart[0]
+
+  const updatedData = { ...blogToUpdate, likes: blogToUpdate.likes + 100 }
+
+  const response = await api
+    .put(`/api/blogs/${blogToUpdate.id}`)
+    .send(updatedData)
+    .expect(200)
+    .expect('Content-Type', /application\/json/)
+
+  assert.strictEqual(response.body.likes, blogToUpdate.likes + 100)
+
+  const blogsAtEnd = await helper.blogsInDb()
+  const refetched = blogsAtEnd.find((b) => b.id === blogToUpdate.id)
+  assert.strictEqual(refetched.likes, blogToUpdate.likes + 100)
+})
+
+test('updating non-existent id returns 404', async () => {
+  const id = await helper.nonExistingId()
+  await api.put(`/api/blogs/${id}`).send({ likes: 999 }).expect(404)
+})
+
+test('updating with malformed id returns 400', async () => {
+  await api.put('/api/blogs/not-a-real-id').send({ likes: 1 }).expect(400)
+})
+
+after(async () => {
+  await mongoose.connection.close()
+})

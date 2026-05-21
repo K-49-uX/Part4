@@ -1,0 +1,10 @@
+{
+  "name": "helpfunc-unitest-step1",
+  "version": "1.0.0",
+  "description": "Task 4.3 - dummy helper function",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT"
+}
